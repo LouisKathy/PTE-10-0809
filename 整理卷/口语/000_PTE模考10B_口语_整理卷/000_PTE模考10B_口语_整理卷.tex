@@ -1,0 +1,792 @@
+% PTE Core 模考 10B —— 口语 错题与详解·整理卷  版本 000（自包含）
+% 编译: xelatex 本文件.tex   （需 Noto CJK + TeX Gyre Heros 字体）
+% 本版本含图片，依赖同目录的 img/ 子目录。
+\documentclass[11pt]{article}
+
+% --------- 样式（原 ptestyle.sty，已内联）---------
+% ============================================================
+%  ptestyle.sty  —  PTE 模考错题整理卷 共享样式
+%  编译引擎: XeLaTeX  (中英混排, 需要 Noto CJK 字体)
+% ============================================================
+
+\usepackage[a4paper,margin=2cm,headsep=4mm]{geometry}
+\usepackage{fontspec}
+\usepackage{xeCJK}
+\usepackage[table]{xcolor}
+\usepackage[normalem]{ulem}        % \sout 删除线
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{ragged2e}
+\usepackage{enumitem}
+\usepackage[most]{tcolorbox}
+\usepackage{fancyhdr}
+\usepackage{graphicx}
+\usepackage{pifont}                % \ding{51}=✓ \ding{55}=✗（阅读对错标注）
+\usepackage{needspace}
+\usepackage{tikz}
+
+% ---------- 字体 ----------
+\setmainfont{TeX Gyre Heros}            % 拉丁: Helvetica 风格(纤细清晰)
+\setCJKmainfont{Noto Sans CJK SC}
+\setCJKsansfont{Noto Sans CJK SC}
+\newfontfamily\cjkserif{Noto Serif CJK SC}
+\linespread{1.18}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+
+% ---------- 配色 ----------
+\definecolor{cWrong}{HTML}{D32F2F}     % 红  = 修改 / 错误
+\definecolor{cFix}{HTML}{1B7F3B}       % 绿  = 正确建议
+\definecolor{cDelete}{HTML}{1565C0}    % 蓝  = 删除
+\definecolor{cInsert}{HTML}{7B1FA2}    % 紫  = 插入
+\definecolor{cPartial}{HTML}{E07B00}   % 橙  = 部分得分
+\definecolor{cNote}{HTML}{0277BD}      % 蓝  = 注解
+\definecolor{cAccent}{HTML}{16A085}    % 主题青绿(平台主色)
+\definecolor{cWrongBg}{HTML}{FBE0E0}
+\definecolor{cDelBg}{HTML}{DCE8FB}
+\definecolor{cInsBg}{HTML}{EEE0F5}
+\definecolor{cHead}{HTML}{20303A}
+\definecolor{cGrayBox}{HTML}{F4F6F7}
+\definecolor{cModelBg}{HTML}{EAF7EF}
+\definecolor{cYouBg}{HTML}{FFF7F5}
+\definecolor{cNoteBg}{HTML}{EAF3FA}
+\definecolor{cRule}{HTML}{D7DEE2}
+
+% ---------- 行内批改宏 (复刻平台标注) ----------
+% \fix{原词}{正确}  红色删除线 + 绿色上标改正  (修改/拼写/空格)
+\newcommand{\fix}[2]{%
+  \colorbox{cWrongBg}{\textcolor{cWrong}{\sout{#1}}}%
+  \,\textsuperscript{\textcolor{cFix}{\footnotesize #2}}}
+% \del{原词}  蓝色删除线  (应删除)
+\newcommand{\del}[1]{%
+  \colorbox{cDelBg}{\textcolor{cDelete}{\sout{#1}}}%
+  \,\textsuperscript{\textcolor{cDelete}{\footnotesize 删}}}
+% \ins{词}  紫色下划线  (应插入)
+\newcommand{\ins}[1]{%
+  \textsuperscript{\textcolor{cInsert}{\footnotesize $\wedge$}}%
+  \colorbox{cInsBg}{\textcolor{cInsert}{#1}}}
+% \miss{词}  灰色删除线  (口语漏读 / 未作答)
+\newcommand{\miss}[1]{\textcolor{gray}{\sout{#1}}}
+% \add{原词}{改正}  橙色波浪线 + "补"标签  (平台漏标、本卷补标的错误)
+\definecolor{cAdd}{HTML}{E65100}
+\newcommand{\add}[2]{%
+  \textcolor{cAdd}{\uwave{#1}}%
+  \,\textsuperscript{\textcolor{cAdd}{\footnotesize 补：#2}}}
+% 高亮(口语发音): 好/中/差
+\newcommand{\spk}[2]{\textcolor{#1}{#2}}
+
+% ---------- 评分单元格着色 ----------
+\newcommand{\sfull}[1]{\textcolor{cFix}{\bfseries #1}}     % 满分
+\newcommand{\spart}[1]{\textcolor{cPartial}{\bfseries #1}} % 部分
+\newcommand{\szero}[1]{\textcolor{cWrong}{\bfseries #1}}   % 零/低分
+
+% ---------- 分数小标签 ----------
+\newtcbox{\chip}[1][cAccent]{on line, boxsep=2pt, left=4pt, right=4pt, top=1pt,
+  bottom=1pt, arc=3pt, colback=#1, colframe=#1, coltext=white, nobeforeafter,
+  fontupper=\bfseries\footnotesize}
+
+% ---------- 题块小标题 ----------
+\newcommand{\ptesub}[1]{%
+  \par\needspace{2\baselineskip}\smallskip
+  {\color{cAccent}\rule[-0.2ex]{3pt}{1.05em}}\hspace{6pt}%
+  {\bfseries\color{cHead}#1}\par\nopagebreak\smallskip}
+
+% ---------- 题块外框 ----------
+% \begin{qblock}{标号·题型}{右上信息(得分/用时)} ... \end{qblock}
+\newtcolorbox{qblock}[2]{
+  breakable, enhanced, arc=2.5pt,
+  colback=white, colframe=cRule, boxrule=0.6pt,
+  left=11pt, right=11pt, top=8pt, bottom=10pt,
+  toptitle=3pt, bottomtitle=3pt, lefttitle=11pt, righttitle=11pt,
+  colbacktitle=cHead, coltitle=white, fonttitle=\bfseries,
+  title={#1\hfill\normalfont\bfseries\small #2}}
+
+% ---------- 文本块: 题干 / 范文 / 你的作答 / 建议 ----------
+\newtcolorbox{promptbox}{enhanced, breakable, colback=cGrayBox, colframe=cGrayBox,
+  arc=2pt, left=8pt, right=8pt, top=6pt, bottom=6pt, boxrule=0pt}
+\newtcolorbox{modelbox}{enhanced, breakable, colback=cModelBg, colframe=cModelBg,
+  borderline west={3pt}{0pt}{cFix}, arc=1pt, left=8pt, right=8pt, top=6pt, bottom=6pt, boxrule=0pt}
+\newtcolorbox{youbox}{enhanced, breakable, colback=cYouBg, colframe=cYouBg,
+  borderline west={3pt}{0pt}{cWrong}, arc=1pt, left=8pt, right=8pt, top=6pt, bottom=6pt, boxrule=0pt}
+\newtcolorbox{notebox}{enhanced, breakable, colback=cNoteBg, colframe=cNoteBg,
+  borderline west={3pt}{0pt}{cNote}, arc=1pt, left=8pt, right=8pt, top=6pt, bottom=6pt, boxrule=0pt}
+
+% ---------- 评分表 ----------
+% 用法见正文; 这里给表头宏
+\newcommand{\scorehead}{%
+  \rowcolors{2}{cGrayBox}{white}
+  \arrayrulecolor{cRule}}
+
+% ---------- 章节大标题 ----------
+\newcommand{\ptesection}[3]{% #1=中文名 #2=英文名 #3=该项分数
+  \addcontentsline{toc}{section}{#1}%
+  \needspace{6\baselineskip}
+  \begin{tcolorbox}[enhanced, colback=cAccent, colframe=cAccent, sharp corners,
+     left=14pt, right=14pt, top=10pt, bottom=10pt, boxrule=0pt]
+    {\fontsize{20}{24}\selectfont\bfseries\color{white} #1\ \ }%
+    {\large\color{white!85} #2}\hfill
+    {\large\color{white}本项得分\ \ }{\fontsize{22}{24}\selectfont\bfseries\color{white} #3}%
+    \ {\color{white!85}/ 90}
+  \end{tcolorbox}}
+
+% ---------- 题型小节分隔 (口语 RA/RS/DI/RTS/ASQ 等) ----------
+\newcommand{\ptetask}[2]{%
+  \addcontentsline{toc}{subsection}{#1\ #2}%
+  \needspace{4\baselineskip}\medskip
+  \begin{tcolorbox}[enhanced, colback=cHead, colframe=cHead, sharp corners,
+     left=12pt, right=12pt, top=5pt, bottom=5pt, boxrule=0pt]
+    {\large\bfseries\color{white} #1}\ \ {\color{white!80} #2}
+  \end{tcolorbox}\smallskip}
+
+% ---------- 口语 AI 语音识别着色 (复刻平台: 优/良/差 + 停顿) ----------
+\definecolor{cSpkGood}{HTML}{2E9E5B}   % 优 绿
+\definecolor{cSpkOk}{HTML}{C77F00}     % 良 黄/琥珀
+\definecolor{cSpkBad}{HTML}{E0352B}    % 差 红
+\newcommand{\sg}[1]{\textcolor{cSpkGood}{#1}}   % 优
+\newcommand{\sy}[1]{\textcolor{cSpkOk}{#1}}     % 良
+\newcommand{\sr}[1]{\textcolor{cSpkBad}{#1}}    % 差
+\newcommand{\smiss}[1]{\textcolor{cSpkBad}{\sout{#1}}}  % 漏读 (红删除线)
+\newcommand{\pse}{{\color{gray}\,/\,}}          % 停顿
+\newcommand{\asrlegend}{{\footnotesize\color{gray}AI 语音识别\quad
+  {\color{cSpkGood}\textbullet}\,优\ \ {\color{cSpkOk}\textbullet}\,良\ \
+  {\color{cSpkBad}\textbullet}\,差\ \ {\color{gray}/}\,停顿\ \
+  {\color{cSpkBad}\sout{词}}\,漏读}}
+\newtcolorbox{asrbox}{enhanced, breakable, colback=white, colframe=cRule,
+  boxrule=0.6pt, arc=1pt, left=8pt, right=8pt, top=6pt, bottom=6pt}
+
+% ---------- 中文翻译行 ----------
+\newcommand{\zh}[1]{{\footnotesize\textcolor{cNote}{\textbf{译}}\ \textcolor{gray}{#1}}}
+
+% ---------- 阅读填空 / 选择 对错标注 ----------
+\newcommand{\rok}[1]{{\color{cFix}\ding{51}\,#1}}                 % 选对(绿勾 + 词)
+\newcommand{\rno}[2]{{\color{cWrong}\ding{55}\,\sout{#1}}\,{\footnotesize\color{cFix}(答案:\,#2)}}  % 选错: 你的(红删) + (答案:正确)
+\newcommand{\rblank}[1]{{\color{cFix}\underline{\,#1\,}}}         % 直接给空的正确答案(无你的作答时)
+
+% ---------- 听力专用 ----------
+\newcommand{\hiw}[2]{{\color{cWrong}\uline{#1}}\,{\footnotesize\color{cFix}(听:#2)}} % HIW: 屏幕错词(红下划线)+ 实际读音
+\newcommand{\lhit}[1]{{\color{cFix}#1}}                           % WFD: 命中的词(绿)
+\newcommand{\lmiss}[1]{{\color{cWrong}\sout{#1}}}                 % WFD: 多余/错误的词(红删, 1B 配色)
+% ---- WFD 逐词批改 · 本套 2B 平台配色（与 1B 相反）：绿=命中 / 红括号=漏写 / 灰删除线=多写或听错 ----
+% 说明: 2B 平台把"漏写"标红(加括号)、"多写/听错"标灰删除线; 本卷忠于原图按此复刻。
+\newcommand{\womit}[1]{{\color{cWrong}(#1)}}                      % WFD: 漏写(正确答案有、你没写)——红色括号
+\newcommand{\wbad}[1]{{\color{gray}\sout{#1}}}                    % WFD: 多写/听错(你写了但错)——灰删除线
+\newcommand{\wfdlegend}{{\footnotesize\color{gray}WFD 配色：\
+  {\color{cFix}命中}\ \ {\color{cWrong}(漏写)}\ \ {\color{gray}\sout{多写/听错}}}}
+
+% ---------- 颜色图例 ----------
+\newcommand{\ptelegend}{%
+  \begin{tcolorbox}[enhanced, colback=cGrayBox, colframe=cRule, boxrule=0.5pt,
+    arc=2pt, left=10pt, right=10pt, top=6pt, bottom=6pt]
+  {\bfseries\color{cHead}颜色说明\quad}
+  \fix{改}{正}~修改/拼写\quad
+  \del{删}~应删除\quad
+  \ins{插}~应插入\quad
+  \add{补}{改正}~平台漏标(本卷补标)\quad
+  {\color{cFix}\rule{1em}{0.6em}}~范文/正确\quad
+  {\color{cNote}\rule{1em}{0.6em}}~AI 建议
+  \end{tcolorbox}}
+
+% ---------- 页眉页脚 ----------
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0pt}
+\fancyhead[L]{\footnotesize\color{cHead}\bfseries PTE Core 模考 10B}
+\fancyhead[R]{\footnotesize\color{gray} 错题与详解整理卷}
+\fancyfoot[C]{\footnotesize\color{gray}\thepage}
+
+\begin{document}
+
+% --------- 封面（原 cover.tex）---------
+% ---------- 封面 / 成绩总览 ----------
+\definecolor{mListen}{HTML}{1F3A5F}
+\definecolor{mRead}{HTML}{C2D70B}
+\definecolor{mSpeak}{HTML}{4D4D4D}
+\definecolor{mWrite}{HTML}{A01B7D}
+
+\begin{titlepage}
+\thispagestyle{empty}
+\centering
+\vspace*{1.4cm}
+
+{\fontsize{30}{36}\selectfont\bfseries\color{cHead} PTE Core 模考 10B}\\[4mm]
+{\fontsize{17}{20}\selectfont\color{cAccent}\bfseries 错题与详解 · 整理卷}\\[3mm]
+{\color{gray} APEUni / 猩际【VIP 模考】　·　提交时间 2026-08-05 06:27}\\[1.2cm]
+
+% ---- 总分 ----
+\begin{tcolorbox}[width=0.62\textwidth, halign=center, enhanced,
+  colback=cAccent, colframe=cAccent, arc=6pt, boxrule=0pt, top=10pt, bottom=10pt]
+  {\color{white}\large 总分 Overall}\\[2pt]
+  {\fontsize{46}{50}\selectfont\bfseries\color{white} 64}
+\end{tcolorbox}
+
+\vspace{1.0cm}
+
+% ---- 四项分数条形图（条长 = 得分/90 × 10cm）----
+\begin{tcolorbox}[width=0.84\textwidth, enhanced, colback=white, colframe=cRule,
+  boxrule=0.8pt, arc=4pt, left=18pt, right=18pt, top=14pt, bottom=14pt]
+\setlength{\tabcolsep}{6pt}\renewcommand{\arraystretch}{1.7}
+\sffamily
+\begin{tabular}{@{}r@{\hskip 8pt}l@{\hskip 10pt}l@{}}
+ \bfseries Listening 听力 & {\color{mListen}\rule{6.33cm}{0.42cm}} & {\bfseries\large 57}\\
+ \bfseries Reading 阅读   & {\color{mRead}\rule{7.22cm}{0.42cm}}   & {\bfseries\large 65}\\
+ \bfseries Speaking 口语  & {\color{mSpeak}\rule{6.00cm}{0.42cm}}  & {\bfseries\large 54}\\
+ \bfseries Writing 写作   & {\color{mWrite}\rule{8.89cm}{0.42cm}}  & {\bfseries\large 80}\\
+\end{tabular}\\[2mm]
+{\footnotesize\color{gray} 满分 90　|　刻度: 条长 = 得分 / 90}
+\end{tcolorbox}
+
+\vfill
+\begin{flushleft}\small\color{gray}
+\textbf{说明:}本卷由本次模考的题目与“答案 \& 评分详情”截图逐题誊写、重新排版而成,完整保留每道题的
+\emph{题干 / 原文、范文、你的作答、逐项评分、彩色批改与 AI 中文建议}。\\
+所有错误按平台标注用颜色标出(见下方图例)。原始截图不可复制、仅能看图,本卷内容均为人工对照誊录,若与原图有出入以原图为准。
+\end{flushleft}
+\vspace{4mm}
+\ptelegend
+\end{titlepage}
+
+% --------- 口语正文（原 sec_speaking_body.tex）---------
+% ==================== 口语 Speaking ====================
+\ptesection{口语 Speaking}{Speaking}{54}
+
+{\footnotesize\color{gray}共 30 题：RA\,$\times$7 · RS\,$\times$11 · DI\,$\times$3 · RTS(C)\,$\times$3 · ASQ\,$\times$6。
+RA/RS/DI/RTS 每题都附平台「AI 评分」弹窗（\texttt{S01b}--\texttt{S24b}）里的分项得分与 AI 语音识别逐词着色；
+ASQ 是对/错判分，平台没有弹窗。}
+
+\smallskip
+\asrlegend
+\smallskip
+
+\ptetask{RA}{Read Aloud 朗读（7 题）}
+
+\begin{qblock}{01 · RA \#955 Scarce Land}{\szero{42 / 90}\quad 用时 00:58 · 录音 0:22}
+\ptesub{朗读原文 Text}
+\begin{promptbox}
+Land is scarce in many parts of our fast-urbanizing world. Few communities have the chance to create
+something brand-new on a significant piece of land --- and even fewer can develop that land in a way that
+confronts climate change, generates jobs, and attracts investment.
+\end{promptbox}
+{\footnotesize\color{gray}（主截图第 1--2 行的行尾被平台浮动按钮遮挡，此处文字取自本题 AI 评分弹窗 \texttt{S01b} 的朗读原文。）}
+\ptesub{AI 语音识别 ASR（逐词着色复刻）}
+\begin{asrbox}
+\sy{Land} \sg{is} \sy{scarce} \sg{in many parts of our} \sg{fast}\pse \sy{urbanizing world}
+\sg{Few communities} \sg{have the} \sy{chance} \sg{to create something}\pse
+\sg{brand new on a significant piece of land and even fewer can}
+\sy{develop} \sg{that land in a} \sy{way} \sg{that} \sy{confronts} \sg{climate change}\pse
+\sg{generates} \sy{jobs} \sg{and attracts} \sy{investment}
+\end{asrbox}
+\ptesub{分项得分 Score breakdown}
+{\small 内容 \sfull{5/5}\quad 发音 \szero{44/90}\quad 流利度 \szero{39/90}\quad 总分 \szero{42/90}}
+\zh{在我们这个快速城市化的世界里，许多地方土地稀缺。很少有社区有机会在一大块土地上从零创造新东西 ——
+更少有社区能以「应对气候变化、创造就业、吸引投资」的方式去开发这块地。}
+\end{qblock}
+
+\begin{qblock}{02 · RA \#958 Diverse Population}{\szero{44 / 90}\quad 用时 01:02 · 录音 0:26}
+\ptesub{朗读原文 Text}
+\begin{promptbox}
+The world is aging and becoming increasingly urban. For the first time, there are more older persons than
+children under five, and more people are driven to cities for livelihoods, to have access to essential services
+and simply to enjoy their golden years. How can we ensure cities welcome and nurture a diverse
+population in ways that are equitable for all?
+\end{promptbox}
+\ptesub{AI 语音识别 ASR}
+\begin{asrbox}
+\sg{The world}\pse \sy{is} \sg{aging and becoming} \sy{increasingly urban} \sg{For the first} \sy{time}
+\sg{there are more older} \sy{persons than}\pse \sy{children under five and more people} \sy{are driven}
+\sg{to cities for} \sr{livelihoods}\pse\pse \sg{to have access to essential} \sy{services} \sg{and simply
+to enjoy their golden years How can we ensure cities} \sy{welcome} \sg{and nurture a} \sy{diverse population}\pse
+\sg{in ways that} \sy{are equitable} \sg{for all}
+\end{asrbox}
+\ptesub{分项得分 Score breakdown}
+{\small 内容 \sfull{5/5}\quad 发音 \szero{41/90}\quad 流利度 \szero{46/90}\quad 总分 \szero{44/90}}
+\zh{世界正在老龄化并日益城市化。历史上第一次，老年人比五岁以下儿童还多；越来越多人为谋生、
+为获得基本服务、或只是为安享晚年而涌向城市。我们该如何确保城市以对所有人都公平的方式欢迎并滋养多元人口？}
+\end{qblock}
+
+\begin{qblock}{03 · RA \#960 Health Budget}{\szero{23 / 90}\quad 用时 01:13 · 录音 0:37}
+\ptesub{朗读原文 Text}
+\begin{promptbox}
+The projected decline of government spending in many low income countries will restrict their ability to
+strengthen pandemic preparedness and limit their progress towards universal health coverage. This will
+lead to growing inequalities between countries, threatening global stability, and prosperity. Thus,
+governments need to give greater priority to health in budgets, and improve the efficiency of health
+spending.
+\end{promptbox}
+\ptesub{AI 语音识别 ASR}
+\begin{asrbox}
+\sg{The projected decline of government} \sr{spending} \sg{in many}\pse
+\sg{low income countries will restrict their ability} \sy{to} \sr{strengthen pandemic}\pse
+\sr{preparedness} \sg{and limit their progress} \sy{towards}\pse
+\sg{universal health} \sr{coverage this}\pse \sg{This will} \sy{lead to}\pse \sg{growing}
+\sr{inequalities} \sg{between countries}\pse \sr{threatening}\pse \sg{global}
+\sr{stability} \sg{and prosperity} \sy{Thus} \sg{governments need to}\pse \sy{give}
+\sg{greater priority to} \sy{health}\pse \sr{in} \sg{budgets and improve} \sg{the}
+\sr{efficiency} \sg{of health spending}
+\end{asrbox}
+\ptesub{分项得分 Score breakdown}
+{\small 内容 \sfull{5/5}\quad 发音 \szero{29/90}\quad 流利度 \szero{16/90}\quad 总分 \szero{23/90}}
+\zh{许多低收入国家政府支出的预期下降，将限制其加强大流行病防范的能力，也会拖慢其迈向全民健康覆盖的进程。
+这将加剧国家之间的不平等，威胁全球稳定与繁荣。因此各国政府需要在预算中给予卫生更高的优先级，
+并提高卫生支出的效率。}
+\end{qblock}
+
+\begin{qblock}{04 · RA \#963 Fence}{\szero{34 / 90}\quad 用时 01:01 · 录音 0:25}
+\ptesub{朗读原文 Text}
+\begin{promptbox}
+Fences are not just designed to keep people and animals out, but they also keep things in, like children.
+From a safety perspective, knowing your children are in a yard that is fenced offers solid peace of mind
+when it comes to their well-being. Fences are also great for keeping pets in a confined, controlled area.
+\end{promptbox}
+\ptesub{AI 语音识别 ASR}
+\begin{asrbox}
+\sg{Fences are not just} \sr{designed} \sg{to keep people and animals}
+\sy{out} \sg{but they also keep things in like children} \sr{From} \sy{a safety}
+\sy{perspective}\pse \sg{knowing} \sy{your children} \sg{are in a yard} \sg{that is}
+\sy{fenced offers} \sg{solid peace of mind} \sy{when it comes}\pse \sy{to their}
+\sy{well being} \sg{Fences are also} \sy{great} \sg{for keeping pets in a}
+\sr{confined controlled area}
+\end{asrbox}
+\ptesub{分项得分 Score breakdown}
+{\small 内容 \sfull{5/5}\quad 发音 \szero{35/90}\quad 流利度 \szero{32/90}\quad 总分 \szero{34/90}}
+\zh{栅栏不只是为了把人和动物挡在外面，它也把东西「关在里面」，比如孩子。从安全角度看，
+知道孩子在围起来的院子里，会让人对他们的安危踏实得多。栅栏也很适合把宠物限制在一个受控区域内。}
+\end{qblock}
+
+\begin{qblock}{05 · RA \#660 Procrastination}{\szero{21 / 90}\quad 用时 01:00 · 录音 0:24}
+\ptesub{朗读原文 Text}
+\begin{promptbox}
+To overcome procrastination you need to have an understanding of the reasons why you procrastinate and
+the function procrastination serves in your life. You can't come up with an effective solution if you don't
+really understand the root of the problem. As with most problems, awareness and self-knowledge are the
+keys to figuring out how to stop procrastinating.
+\end{promptbox}
+\ptesub{AI 语音识别 ASR}
+\begin{asrbox}
+\sg{To overcome} \sr{procrastination} \sg{you need to have an}
+\sg{understanding of the} \sr{reasons why you procrastinate}\pse \sy{and}
+\sg{the}\pse \sg{the function serves} \sr{procrastination serves} \sy{in your life}
+\sg{You can't come up with}\pse \sy{an effective} \sg{solution} \sg{if you don't}
+\sr{really} \sg{understand the the root of the problem} \sy{As with most}
+\pse \sr{problems} \sg{awareness and self knowledge are the} \sy{keys to}
+\sr{figuring} \sg{out how to stop} \sr{procrastinating}
+\end{asrbox}
+\ptesub{分项得分 Score breakdown}
+{\small 内容 \spart{4.44/5}\quad 发音 \szero{24/90}\quad 流利度 \szero{22/90}\quad 总分 \szero{21/90}}
+{\footnotesize\color{cWrong}本题是七道 RA 里唯一「内容」没拿满分的：ASR 显示读串成
+``the function serves procrastination serves''（重复/漏词）。}
+\zh{要克服拖延，你需要理解自己为什么拖延，以及拖延在你生活里起了什么作用。
+如果不真正理解问题的根源，就想不出有效的解决办法。和大多数问题一样，
+觉察与自我认识是弄清「怎样停止拖延」的关键。}
+\end{qblock}
+
+\begin{qblock}{06 · RA \#653 The Astrophysics Division}{\szero{30 / 90}\quad 用时 01:08 · 录音 0:32}
+\ptesub{朗读原文 Text}
+\begin{promptbox}
+In the Science Mission Directorate, the Astrophysics Division studies the universe. The science goals of this
+division are breathtaking: we seek to understand the universe and our place in it. We are starting to
+investigate the very moment of creation of the universe and are close to learning the full history of stars
+and galaxies. We are discovering how planetary systems form and how environments develop.
+\end{promptbox}
+\ptesub{AI 语音识别 ASR}
+\begin{asrbox}
+\sg{In the Science Mission} \sy{Directorate}\pse \sg{the} \sr{Astrophysics}
+\sg{Division studies the}\pse \sg{universe The science goals of} \sy{this}
+\sg{division are}\pse \sy{breathtaking}\pse \sg{we} \sy{seek} \sg{to understand the}
+\sg{universe and} \sy{our place} \sy{in} \sg{it We are starting to} \sy{investigate}
+\sg{the very moment of creation of the universe and} \sy{are close}
+\sg{to learning the full history of} \sy{stars} \sg{and} \sr{galaxies} \sg{We are}
+\sg{discovering} \sy{how planetary systems form} \sy{and}\pse \sy{how}
+\sg{environments} \sr{develop}
+\end{asrbox}
+\ptesub{分项得分 Score breakdown}
+{\small 内容 \sfull{5/5}\quad 发音 \szero{27/90}\quad 流利度 \szero{32/90}\quad 总分 \szero{30/90}}
+\zh{在科学任务理事会中，天体物理部研究宇宙。该部门的科学目标令人惊叹：我们力求理解宇宙以及我们在其中的位置。
+我们正开始探究宇宙创生的那一刻，并已接近于弄清恒星与星系的完整历史。我们正在发现行星系统如何形成、
+各种环境如何演化。}
+\end{qblock}
+
+\begin{qblock}{07 · RA \#768 Two-pronged Policy}{\szero{29 / 90}\quad 用时 01:10 · 录音 0:34}
+\ptesub{朗读原文 Text}
+\begin{promptbox}
+After a pandemic with major social and economic consequences, emerging and developing countries need
+to swiftly address a two-pronged policy objective: sovereign debt sustainability and being able to fund
+investment, especially investment with high economic and social returns. So far, the international
+community has alleviated the liquidity strain among developing countries and quickened the mobilization
+of financial resources.
+\end{promptbox}
+\ptesub{AI 语音识别 ASR}
+\begin{asrbox}
+\sg{After a pandemic} \sy{with} \sg{major social and}\pse \sy{economic}
+\sr{consequences}\pse \sr{emerging and developing} \sg{countries need}
+\sy{to swiftly} \sg{address a} \sy{two pronged} \sg{two pronged} \sy{policy}\pse
+\pse \sr{objective}\pse \sr{sovereign} \sy{debt} \sg{sustainability and being}\pse \sy{able to}
+\sg{fund investment}\pse \sg{especially investment} \sy{with high}
+\sr{economic} \sg{and social} \sr{returns} \sg{So} \sy{far} \sg{the international}
+\sg{community has}\pse \sr{alleviated} \sg{the liquidity} \sg{strain among}
+\sg{developing}\pse \sr{countries and quickened the the}\pse \sr{mobilization}
+\sg{of financial} \sy{resources}
+\end{asrbox}
+\ptesub{分项得分 Score breakdown}
+{\small 内容 \sfull{5/5}\quad 发音 \szero{38/90}\quad 流利度 \szero{21/90}\quad 总分 \szero{29/90}}
+\zh{在一场造成重大社会与经济后果的大流行之后，新兴与发展中国家需要迅速应对一个「双管齐下」的政策目标：
+主权债务可持续性，以及有能力为投资（尤其是经济与社会回报高的投资）提供资金。
+迄今为止，国际社会已缓解了发展中国家的流动性压力，并加快了金融资源的调动。}
+\end{qblock}
+
+\begin{notebox}
+{\bfseries RA 七题小结}：内容几乎都满分（只有 \#660 是 4.44/5），说明\textbf{词都读出来了}；
+但 7 题的\textbf{发音 24--44 / 流利度 16--46}，总分被这两项彻底拖住。
+ASR 里大量 {\color{cSpkOk}橙}{\color{cSpkBad}红}词 + 密集的 {\color{gray}/}（停顿），
+典型症状是「逐词往外蹦、长词卡壳、句中乱断句」。练习重点：意群朗读 + 长难词（procrastination /
+Astrophysics / sovereign / alleviated / preparedness）单独拆音节练，先求匀速不停顿，再求准确。
+\end{notebox}
+
+\ptetask{RS}{Repeat Sentence 复述句子（11 题）}
+
+{\footnotesize\color{gray}下面每题的「AI 语音识别」= 平台把\textbf{原句}逐词着色：
+{\color{cSpkGood}绿}=复述到且清楚、{\color{cSpkOk}橙}=读到但不准、{\color{cSpkBad}\sout{红删除线}}=漏读/没对上。}
+
+\begin{qblock}{08 · RS \#1271}{\spart{64 / 90}\quad 用时 00:20 · 录音 0:11}
+\begin{promptbox}The most important consideration is that the environment should not be harmed.\end{promptbox}
+\begin{asrbox}\sg{the most important consideration is} \smiss{that} \sg{the environment should} \sg{not be} \smiss{harmed}\end{asrbox}
+{\small 内容 \spart{2.5/3}\quad 发音 \spart{72/90}\quad 流利度 \spart{64/90}\quad 总分 \spart{64/90}}
+\zh{最重要的考虑是环境不应受到损害。}
+\end{qblock}
+
+\begin{qblock}{09 · RS \#1264}{\spart{68 / 90}\quad 用时 00:16 · 录音 0:08}
+\begin{promptbox}The new job will provide you with invaluable experience.\end{promptbox}
+\begin{asrbox}\sg{the new job} \smiss{will} \sy{provide} \sg{you} \smiss{with} \sg{invaluable experience}\end{asrbox}
+{\small 内容 \spart{2.8/3}\quad 发音 \spart{72/90}\quad 流利度 \spart{61/90}\quad 总分 \spart{68/90}}
+\zh{这份新工作会带给你非常宝贵的经验。}
+\end{qblock}
+
+\begin{qblock}{10 · RS \#1260}{\szero{13 / 90}\quad 用时 00:18 · 录音 0:09}
+\begin{promptbox}The hotel has one hundred bedrooms, all with private bathrooms.\end{promptbox}
+\begin{asrbox}\sg{the hotel} \smiss{has one hundred bedrooms all with private} \smiss{bathrooms}\end{asrbox}
+{\small 内容 \szero{0.7/3}\quad 发音 \szero{52/90}\quad 流利度 \szero{50/90}\quad 总分 \szero{13/90}}
+{\footnotesize\color{cWrong}本套 RS 最低分：除 “the hotel” 外整句几乎没对上。}
+\zh{这家酒店有一百间卧室，全都带独立卫浴。}
+\end{qblock}
+
+\begin{qblock}{11 · RS \#1256}{\spart{60 / 90}\quad 用时 00:16 · 录音 0:07}
+\begin{promptbox}The museum was closed for renovation and will be open next Thursday.\end{promptbox}
+\begin{asrbox}\sg{the museum} \smiss{was closed for renovation and} \sg{will be open next} \sy{thursday}\end{asrbox}
+{\small 内容 \spart{2.3/3}\quad 发音 \spart{68/90}\quad 流利度 \spart{74/90}\quad 总分 \spart{60/90}}
+\zh{博物馆因翻修关闭，将于下周四重新开放。}
+\end{qblock}
+
+\begin{qblock}{12 · RS \#1254}{\spart{73 / 90}\quad 用时 00:16 · 录音 0:08}
+\begin{promptbox}The university welcomes applications from overseas students.\end{promptbox}
+\begin{asrbox}\sg{the university} \smiss{welcomes} \sg{applications} \smiss{from} \sg{overseas students}\end{asrbox}
+{\small 内容 \spart{2.5/3}\quad 发音 \spart{77/90}\quad 流利度 \spart{79/90}\quad 总分 \spart{73/90}}
+{\footnotesize\color{cFix}本套 RS 最高分。}
+\zh{这所大学欢迎海外学生申请。}
+\end{qblock}
+
+\begin{qblock}{13 · RS \#1250}{\spart{50 / 90}\quad 用时 00:18 · 录音 0:10}
+\begin{promptbox}The shopping center incorporates a library and a bank.\end{promptbox}
+\begin{asrbox}\sg{the} \sy{shopping} \sg{center} \smiss{incorporates} \sg{a library and} \smiss{a bank}\end{asrbox}
+{\small 内容 \spart{2.2/3}\quad 发音 \spart{71/90}\quad 流利度 \spart{53/90}\quad 总分 \spart{50/90}}
+\zh{这个购物中心里还设有一间图书馆和一家银行。}
+\end{qblock}
+
+\begin{qblock}{14 · RS \#2277}{\spart{67 / 90}\quad 用时 00:19 · 录音 0:09}
+\begin{promptbox}Unfortunately, she didn't have enough money to buy the car she wanted.\end{promptbox}
+\begin{asrbox}\sg{unfortunately she didn't} \smiss{have enough money to} \sg{buy the car she} \sg{wanted}\end{asrbox}
+{\small 内容 \spart{2.4/3}\quad 发音 \spart{80/90}\quad 流利度 \spart{66/90}\quad 总分 \spart{67/90}}
+{\footnotesize\color{cFix}发音 80 是全部口语题里最高的一项。}
+\zh{可惜她没有足够的钱买下她想要的那辆车。}
+\end{qblock}
+
+\begin{qblock}{15 · RS \#1249}{\spart{51 / 90}\quad 用时 00:16 · 录音 0:08}
+\begin{promptbox}You should study this document with the utmost care.\end{promptbox}
+\begin{asrbox}\sg{you should study} \smiss{this} \sg{document with} \smiss{the utmost care}\end{asrbox}
+{\small 内容 \spart{2.1/3}\quad 发音 \spart{70/90}\quad 流利度 \spart{64/90}\quad 总分 \spart{51/90}}
+\zh{你应该极其仔细地研读这份文件。}
+\end{qblock}
+
+\begin{qblock}{16 · RS \#1252}{\szero{47 / 90}\quad 用时 00:16 · 录音 0:07}
+\begin{promptbox}Author and subject indexes are available on a library database.\end{promptbox}
+\begin{asrbox}\smiss{author and subject indexes} \sg{are available} \smiss{on a} \sg{library database}\end{asrbox}
+{\small 内容 \szero{1.8/3}\quad 发音 \spart{78/90}\quad 流利度 \spart{62/90}\quad 总分 \szero{47/90}}
+\zh{作者索引与主题索引可在图书馆数据库中查到。}
+\end{qblock}
+
+\begin{qblock}{17 · RS \#1259}{\szero{37 / 90}\quad 用时 00:19 · 录音 0:10}
+\begin{promptbox}Please read through our online guides and sign up for one of our learning workshops.\end{promptbox}
+\begin{asrbox}\sg{please read through} \smiss{our} \sy{online} \sg{guides} \smiss{and sign up for} \sy{one} \smiss{of}
+\smiss{our learning workshops}\end{asrbox}
+{\small 内容 \szero{1.9/3}\quad 发音 \szero{59/90}\quad 流利度 \szero{47/90}\quad 总分 \szero{37/90}}
+\zh{请通读我们的在线指南，并报名参加我们的一个学习工作坊。}
+\end{qblock}
+
+\begin{qblock}{18 · RS \#1263}{\spart{61 / 90}\quad 用时 00:18 · 录音 0:10}
+\begin{promptbox}The importance of law is present in an array of industries.\end{promptbox}
+\begin{asrbox}\sy{the importance} \sg{of law} \smiss{is} \sg{present in} \smiss{an array of} \sg{industries}\end{asrbox}
+{\small 内容 \spart{2.4/3}\quad 发音 \spart{70/90}\quad 流利度 \spart{62/90}\quad 总分 \spart{61/90}}
+\zh{法律的重要性体现在众多行业之中。}
+\end{qblock}
+
+\begin{notebox}
+{\bfseries RS 十一题小结}：平均约 54/90，波动极大（13$\sim$73）。规律很清楚 ——
+{\bfseries 句首几乎都能跟上（绿），句子中段的功能词/短语成片漏掉（红）}：
+that / will / with / was closed for renovation and / have enough money to / the utmost care / and sign up for。
+说明是「听到多少说多少」而不是「记住整句再复述」。练习重点：把句子当\textbf{一个意群}整体记忆，
+听完停 0.5 秒再开口，宁可整体流畅也别中途卡住补词。
+\end{notebox}
+
+\ptetask{DI}{Describe Image 看图说话（3 题）}
+
+\begin{qblock}{19 · DI \#1153 Waste Management}{\spart{77 / 90}\quad 用时 01:04 · 录音 0:37}
+\begin{center}\includegraphics[width=0.62\linewidth]{img/di_waste_management.png}\end{center}
+\ptesub{范文 Model answer}
+\begin{modelbox}
+This pie chart gives information about waste management methods usage proportions.\par
+From the picture we can see for incineration the share is 15 percent.\par
+For composting the proportion is higher, which is 25 percent.\par
+The highest value is for recycling, around 30 percent.\par
+And the lowest number is for other, just 10 percent.\par
+There is another method, landfill.\par
+To sum up, the graph tells about waste management.
+\end{modelbox}
+\ptesub{AI 语音识别 ASR（弹窗可见部分）}
+\begin{asrbox}
+\sg{the following} \sy{graph} \sg{gives information about} \sy{waste}
+\sg{management} \sy{methods it is a} \sg{very useful} \sy{graph according to the}
+\sg{graph} \sy{i} \sg{notice a green and blue} \sr{um} \sy{from this} \sg{graph} \sy{i} \sg{notice} \sy{the}
+\sy{landfill} \sg{and compost} \sy{mundt} \sg{and recycling} \sy{from this} \sg{graph} \sy{the}
+\sg{highest} \sy{one} \sg{is} \sy{twenty five percent} \sg{and} \sr{the} \sy{lowest} \sg{one} \sy{is a}
+\sy{fifteen} \sr{i sent} \sg{according to the graph} \sy{i} \sg{notice the recycling} \sy{and}\ldots
+{\footnotesize\color{gray}（弹窗内可继续滚动，完整内容见 \texttt{S19b} 原图）}
+\end{asrbox}
+\ptesub{分项得分 Score breakdown}
+{\small 内容 \spart{4.6/5}\quad 发音 \spart{76/90}\quad 流利度 \spart{76/90}\quad 总分 \spart{77/90}}
+{\footnotesize\color{cFix}本套口语最高分题。}
+\zh{这张饼图给出了各种垃圾处理方式所占比例：焚烧 15\%、堆肥 25\%、回收最高约 30\%、其他最低仅 10\%，
+另外还有填埋这一方式。}
+\end{qblock}
+
+\begin{qblock}{20 · DI \#1151 Exam Scores}{\spart{70 / 90}\quad 用时 01:05 · 录音 0:38}
+\begin{center}\includegraphics[width=0.62\linewidth]{img/di_exam_scores.png}\end{center}
+\ptesub{范文 Model answer}
+\begin{modelbox}
+This line chart gives information about physics and chemistry exam scores over a semester.\par
+From the picture we can see for physics in exam 3 the value is 72.\par
+In exam 1 the number of physics is higher, which is 85.\par
+The highest score of chemistry is in exam 2, around 97.\par
+And the lowest one of chemistry is at in exam 4, just 62.\par
+So, the both fluctuates greatly in exams.\par
+To sum up, the graph tells about exam scores.
+\end{modelbox}
+\ptesub{AI 语音识别 ASR（弹窗可见部分）}
+\begin{asrbox}
+\sr{whoa} \sg{the following} \sy{graph} \sg{gives information about} \sy{chemistry}
+\sg{exam score} \sy{over} \sr{a semester} \sy{it} \sg{is a} \sy{very} \sg{useful} \sy{graph according}
+\sg{to the graph} \sy{i} \sg{notice} \sy{the exam} \sg{one and exam} \sy{two} \sg{from this}
+\sg{graph and notice} \sy{exams} \sg{three and} \sy{example according} \sr{to the}
+\sr{fair} \sg{graph the highest one is} \sy{ninety five percent} \sg{and the lowest}
+\sy{one the} \sg{sixty percent} \sy{from this} \sg{graph} \sy{i} \sg{notice} \sy{blue and green}\ldots
+{\footnotesize\color{gray}（完整内容见 \texttt{S20b} 原图）}
+\end{asrbox}
+\ptesub{分项得分 Score breakdown}
+{\small 内容 \spart{4.6/5}\quad 发音 \spart{73/90}\quad 流利度 \spart{65/90}\quad 总分 \spart{70/90}}
+\zh{这张折线图给出了一个学期里物理与化学的考试成绩：物理第 3 次考试 72 分、第 1 次更高为 85 分；
+化学最高在第 2 次约 97 分，最低在第 4 次仅 62 分；两科成绩波动都很大。}
+\end{qblock}
+
+\begin{qblock}{21 · DI \#1142 Sneakers}{\spart{75 / 90}\quad 用时 01:03 · 录音 0:37}
+\begin{center}\includegraphics[width=0.62\linewidth]{img/di_sneakers.png}\end{center}
+\ptesub{范文 Model answer}
+\begin{modelbox}
+This bar chart gives information about market share of sneaker brands.\par
+From the picture we can see in Puma the value is 15 percent.\par
+In Adidas the percentage is higher, which is 25 percent.\par
+The highest proportion is in Nike, around 35 percent.\par
+And the lowest one is in Under Armor, just 10 percent.\par
+There are many other brands, such as Reebok.\par
+To sum up, the graph tells about market share of sneaker brands.
+\end{modelbox}
+\ptesub{AI 语音识别 ASR（弹窗可见部分）}
+\begin{asrbox}
+\sg{the following} \sy{graph} \sg{gives information about} \sy{the market} \sy{share}
+\sg{of} \sy{sneaker} \sg{brands} \sy{it} \sg{is a} \sy{very} \sg{useful} \sy{graph according} \sg{to the}
+\sg{graph} \sy{i} \sg{notice} \sy{the neck} \sg{and} \sy{puma} \sy{are from} \sg{this graph and}
+\sy{notice} \sr{the} \sy{orange and the} \sg{highest one is} \sy{twenty five percent}
+\sy{and the lowest one} \sg{is} \sy{fifty percent} \sr{according} \sg{to the graph and}
+\sy{notice} \sr{that please why} \sy{is thirty} \sg{five percent} \sy{and the lowest} \sy{y is}\ldots
+{\footnotesize\color{gray}（完整内容见 \texttt{S21b} 原图）}
+\end{asrbox}
+\ptesub{分项得分 Score breakdown}
+{\small 内容 \spart{4.6/5}\quad 发音 \spart{70/90}\quad 流利度 \spart{78/90}\quad 总分 \spart{75/90}}
+\zh{这张柱状图给出了运动鞋各品牌的市场份额：Puma 15\%、Adidas 25\%、Nike 最高约 35\%、
+Under Armor 最低仅 10\%，此外还有 Reebok 等其他品牌。}
+\end{qblock}
+
+\begin{notebox}
+{\bfseries DI 三题小结}：70--77 分，是\textbf{整个口语部分表现最好的题型} —— 因为有固定模板
+（``the following graph gives information about\ldots'' → 逐项报数 → 最高/最低 → 收尾）。
+但 ASR 显示\textbf{数字读错}（\#1142 把 Nike 的 35\% 说成 25\%、Under Armor 的 10\% 说成 “fifty percent”；
+\#1151 把化学最低 62 说成 “sixty”）以及品牌名识别成 “the neck”(Nike)、“please why”(Puma\slash 品牌名)。
+模板已经稳了，下一步要练的是\textbf{读数字与专有名词的清晰度}。
+\end{notebox}
+
+\ptetask{RTS (C)}{Respond to a Situation 情景应答（Core 专属，3 题）}
+
+\begin{qblock}{22 · RTS (C) \#10 Addressing Pet Care}{\szero{58 / 90}\quad 用时 01:24 · 录音 0:38}
+\ptesub{情景 Situation}
+\begin{promptbox}
+You've entrusted a friend to take care of your pet while you're away, but when you return, you find your
+pet's food bowl empty, the water dish dirty, and your pet visibly stressed. You need to address this with
+your friend. What would you say to your friend?
+\end{promptbox}
+\ptesub{范文 Model answer}
+\begin{modelbox}
+Hey, I noticed my pet seemed stressed and the food and water dishes weren't as I expected upon my
+return. I appreciate your help, but I'm concerned about their well-being. Maybe next time, we could set
+reminders for feeding and cleaning? Or if it's too much, I understand and can arrange alternative care.
+Let's find a solution that works for both of us and ensures my pet's happiness and health.
+\end{modelbox}
+\ptesub{AI 语音识别 ASR（弹窗可见部分）}
+\begin{asrbox}
+\sg{hi i want to talk to you about something} \sy{you've} \sr{you} \sy{interest a}
+\sg{friend to} \sy{take} \sg{care of your} \sy{pets} \sg{when you} \sy{are} \sy{away} \sg{but when}
+\sy{you} \sg{return you find your} \sy{pet's} \sr{food} \sy{bowl} \sy{is} \sr{empty} \sy{and the}
+\sr{water} \sy{is dishes dirty} \sg{and your} \sy{petty visits} \sy{a} \sr{stresses} \sg{you need to}
+\sg{address this} \sy{with} \sg{your friends hi i want to address to} \sy{use} \sr{c.}
+\sr{offered} \sg{to take care of your} \sy{pets} \sg{when you} \sy{are} \sg{away} \sy{but when}\ldots
+{\footnotesize\color{gray}（完整内容见 \texttt{S22b} 原图）}
+\end{asrbox}
+\ptesub{分项得分 Score breakdown}
+{\small 恰当性 \spart{73/90}\quad 发音 \szero{53/90}\quad 流利度 \szero{54/90}\quad 总分 \szero{58/90}}
+{\footnotesize\color{cWrong}明显问题：开头 “hi i want to talk to you about something” 之后\textbf{把题干原文复述了一遍}，
+而不是直接说给朋友听的话；ASR 里还出现整段重复。}
+\zh{你托朋友在你外出时照看宠物，回来却发现食盆空了、水碗脏了、宠物明显焦躁。你要和朋友谈这件事，你会怎么说？}
+\end{qblock}
+
+\begin{qblock}{23 · RTS (C) \#11 Addressing Shared Kitchen Hygiene}{\szero{61 / 90}\quad 用时 01:29 · 录音 0:39}
+\ptesub{情景 Situation}
+\begin{promptbox}
+You're the manager of a shared kitchen in your office, and you've noticed that some employees are leaving
+dirty dishes in the sink and not cleaning up spills on the counters. This is causing unpleasant odors and
+attracting pests. You need to remind them of the importance of cleaning up for everyone's convenience
+and health. What would you say?
+\end{promptbox}
+\ptesub{范文 Model answer}
+\begin{modelbox}
+I've noticed some issues in the kitchen lately that we need to address. It's important for all of us to
+keep the shared space clean and tidy. Leaving dirty dishes in the sink and spills on the counters not
+only creates unpleasant odors but also attracts pests, which can be a health concern for everyone. Let's
+all pitch in and make sure we clean up after ourselves to maintain a clean and hygienic kitchen
+environment. Thanks for your cooperation!
+\end{modelbox}
+\ptesub{AI 语音识别 ASR（弹窗可见部分）}
+\begin{asrbox}
+\sy{hi i want to talk to you about} \sy{something} \sy{you're} \sy{the manager of}
+\sy{syrian} \sg{kitchen in your} \sg{office and} \sy{you're} \sr{notice} \sy{that some}
+\sg{employees have} \sr{leaving} \sg{dirty dishes in} \sr{the} \sg{sink and not cleanup}
+\sy{pills in the counters} \sg{this is causing} \sy{unpleasant outdoors and}
+\sy{attracting pets i} \sg{need to} \sy{remind} \sg{them to the important of}
+\sy{cleanup of} \sg{everyone's convenience} \sy{or and healthy i'm the}\ldots
+{\footnotesize\color{gray}（完整内容见 \texttt{S23b} 原图）}
+\end{asrbox}
+\ptesub{分项得分 Score breakdown}
+{\small 恰当性 \spart{76/90}\quad 发音 \szero{56/90}\quad 流利度 \szero{57/90}\quad 总分 \szero{61/90}}
+\zh{你是办公室共享厨房的管理者，发现有同事把脏碗留在水槽、也不擦台面上的溅洒，导致异味并招来虫害。
+你要提醒大家为了所有人的方便与健康及时清理，你会怎么说？}
+\end{qblock}
+
+\begin{qblock}{24 · RTS (C) \#12 A Messy Gym}{\spart{73 / 90}\quad 用时 01:25 · 录音 0:40}
+\ptesub{情景 Situation}
+\begin{promptbox}
+You notice that the communal gym equipment at your apartment complex has been left in disarray with
+weights scattered all over the floor and machines left unattended. You decide to send a friendly reminder
+to your neighbors. What would you say to your neighbors?
+\end{promptbox}
+\ptesub{范文 Model answer}
+\begin{modelbox}
+Hey neighbors, just a quick heads up about the gym. I noticed that things are a bit messy lately --
+weights all over, machines left hanging. Let's all pitch in to keep it tidy. I think that it's more enjoyable
+and convenient for everyone when it's clean and organized. So, if you see something out of place,
+please do your part and put it back where it belongs. Thanks for keeping our gym a great place to
+work out!
+\end{modelbox}
+\ptesub{AI 语音识别 ASR（弹窗可见部分）}
+\begin{asrbox}
+\sg{hi i want to talk to you about something it seems like all over}
+\sg{the floor and machines} \sy{lived and attended} \sy{i} \sg{decided to send a}
+\sg{friendly reminder to your neighbors it seems} \sy{that all over} \sy{the}
+\sg{floor and machines lived on attended you decided to} \sy{send} \sr{a}
+\sg{friendly reminder to your neighbors hi i want to talk to you}
+\sg{about} \sr{something} \sg{it seems like all over the floor} \sy{and machines}\ldots
+{\footnotesize\color{gray}（完整内容见 \texttt{S24b} 原图）}
+\end{asrbox}
+\ptesub{分项得分 Score breakdown}
+{\small 恰当性 \sfull{89/90}\quad 发音 \spart{69/90}\quad 流利度 \spart{69/90}\quad 总分 \spart{73/90}}
+{\footnotesize\color{cFix}恰当性 89/90 是本卷口语所有分项里的最高分。}
+\zh{你发现公寓公共健身房一片狼藉：哑铃散落一地、器械没人归位。你决定给邻居们发一条善意提醒，你会怎么说？}
+\end{qblock}
+
+\begin{notebox}
+{\bfseries RTS 三题小结}：恰当性 73/76/89 都不低，说明「说什么」没问题；
+拉低总分的还是\textbf{发音 53--69 / 流利度 54--69}。另一个共性问题：三题都以
+``hi i want to talk to you about something'' 开场，然后\textbf{把题干情景复述一遍}并出现整段重复 ——
+RTS 只需要\textbf{直接对当事人说话}，把复述题干的时间用来给出 1--2 条具体建议会更好。
+\end{notebox}
+
+\ptetask{ASQ}{Answer Short Question 简短回答（6 题，对/错判分，无 AI 评分弹窗）}
+
+\begin{qblock}{25 · ASQ \#1033}{\szero{0 / 1}\quad 用时 00:21 · 录音 0:10}
+\begin{promptbox}What do police call the person when they think he or she is guilty of a crime but there isn't
+any convincing evidence?\end{promptbox}
+答案：{\color{cFix}\bfseries Suspect}\qquad 你的作答：{\color{cWrong}判为错（0/1）}
+\zh{警方在认为某人有罪但缺乏确凿证据时，会称其为什么？—— 嫌疑人（suspect）。}
+\end{qblock}
+
+\begin{qblock}{26 · ASQ \#2243}{\szero{0 / 1}\quad 用时 00:21 · 录音 0:10}
+\begin{promptbox}What is the name for a building or complex of buildings where goods are manufactured or
+assembled chiefly by machine?\end{promptbox}
+答案：{\color{cFix}\bfseries Factory}\qquad 你的作答：{\color{cWrong}判为错（0/1）}
+\zh{主要由机器制造或组装货物的建筑（群）叫什么？—— 工厂（factory）。}
+\end{qblock}
+
+\begin{qblock}{27 · ASQ \#2248}{\szero{0 / 1}\quad 用时 00:17 · 录音 0:10}
+\begin{promptbox}What do you call a building used for Christian worship?\end{promptbox}
+答案：{\color{cFix}\bfseries Church / cathedral}\qquad 你的作答：{\color{cWrong}判为错（0/1）}
+\zh{用于基督教礼拜的建筑叫什么？—— 教堂（church / cathedral）。}
+\end{qblock}
+
+\begin{qblock}{28 · ASQ \#1005}{\sfull{1 / 1}\quad 用时 00:16 · 录音 0:10}
+\begin{promptbox}How many states are there in America?\end{promptbox}
+答案：{\color{cFix}\bfseries Fifty}\qquad 你的作答：{\color{cFix}正确（1/1）}
+\zh{美国有多少个州？—— 五十个。}
+\end{qblock}
+
+\begin{qblock}{29 · ASQ \#1007}{\sfull{1 / 1}\quad 用时 00:18 · 录音 0:10}
+\begin{promptbox}What do we call a person who gives treatments in the hospital?\end{promptbox}
+答案：{\color{cFix}\bfseries Doctor}\qquad 你的作答：{\color{cFix}正确（1/1）}
+\zh{在医院里进行治疗的人叫什么？—— 医生。}
+\end{qblock}
+
+\begin{qblock}{30 · ASQ \#1434}{\szero{0 / 1}\quad 用时 00:17 · 录音 0:10}
+\begin{promptbox}What is the seasoning liquid that is sour?\end{promptbox}
+答案：{\color{cFix}\bfseries Vinegar}\qquad 你的作答：{\color{cWrong}判为错（0/1）}
+\zh{那种带酸味的调味液体是什么？—— 醋。}
+\end{qblock}
+
+\ptesub{口语小结 Speaking summary}
+\begin{notebox}
+{\bfseries 各题型均分}：DI 74（最强）> RTS 64 > RS 54 > RA 32（最弱）；ASQ 2/6。\par
+{\bfseries 核心结论}：本项 54/90，短板\textbf{不在「说什么」而在「怎么说」}——
+RA 七题内容几乎全满分而总分只有 21--44，全部被\textbf{发音与流利度}拖垮；
+RTS 恰当性 73--89 也被发音/流利度拉回 58--73。\par
+{\bfseries 三条最值钱的改进}：
+(1) {\bfseries RA 专项}：每天 5 篇跟读，先卡表读完不停顿，再逐个攻长词（procrastination / preparedness /
+sovereign / alleviated / Astrophysics）；
+(2) {\bfseries RS 记全句}：听完停半秒整体复述，别边听边说 —— 现在漏的全是句子中段；
+(3) {\bfseries RTS 别复述题干}：开口就直接对当事人说，省下的时间给 1--2 条具体建议；
+另外 ASQ 六题错四题（suspect / factory / church / vinegar 都是常见词），这类题基本靠词汇量，
+是性价比最高的补分点。
+\end{notebox}
+
+\end{document}
